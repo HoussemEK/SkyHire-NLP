@@ -1,0 +1,33 @@
+name: CD - Build & Deploy to Azure
+
+on:
+  workflow_run:
+    workflows: ["CI - Build & Test"]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Azure Login
+      uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - name: Build and push image to ACR
+      run: |
+        az acr login --name ${{ secrets.ACR_NAME }}
+        docker build -t ${{ secrets.ACR_NAME }}.azurecr.io/skyhire-api:${{ github.sha }} .
+        docker push ${{ secrets.ACR_NAME }}.azurecr.io/skyhire-api:${{ github.sha }}
+
+    - name: Deploy to Azure Container Apps
+      uses: azure/container-apps-deploy-action@v1
+      with:
+        imageToDeploy: ${{ secrets.ACR_NAME }}.azurecr.io/skyhire-api:${{ github.sha }}
+        containerAppName: skyhire-api
+        resourceGroup: ${{ secrets.RESOURCE_GROUP }}
+        containerAppEnvironment: skyhire-env

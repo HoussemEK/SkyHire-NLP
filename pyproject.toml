@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skyhire"
+version = "0.1.0"
+description = "SkyHire NLP pipeline and utilities"
+dependencies = [
+    "spacy",
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "python-dotenv"
+]
+
+[project.scripts]
+skyhire-preprocess = "skyhire.preprocessing:process_all_cvs"
+skyhire-convert = "skyhire.converters:convert_all_to_ner"
+skyhire-metadata = "skyhire.metadata_builder:build_metadata"
+skyhire-split = "skyhire.dataset_splitter:split_dataset"
+
+[tool.setuptools.packages.find]
+include = ["skyhire*"]

@@ -1,0 +1,25 @@
+# Core NLP & Framework
+spacy==3.8.3
+en-core-web-md @ https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl
+
+# Web App & Visualization
+streamlit==1.41.1
+pandas==2.2.3
+altair==5.5.0
+matplotlib==3.10.1
+seaborn==0.13.2
+
+# API Backend
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+python-dotenv==1.0.1
+
+# Machine Learning & Ops
+scikit-learn==1.6.1
+mlflow==2.19.0
+numpy==2.0.2
+
+# Utilities
+requests==2.32.3
+python-multipart==0.0.12

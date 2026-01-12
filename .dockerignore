@@ -1,0 +1,21 @@
+# Environment
+venv/
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Data & Research (Heavy files)
+data/
+research/
+mlruns/
+.ipynb_checkpoints/
+
+# System
+.git/
+.vscode/
+.agent/
+.gemini/
+.DS_Store
+Thumbs.db
