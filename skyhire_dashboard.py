@@ -19,6 +19,8 @@ st.set_page_config(
 # No custom CSS overrides to ensure maximum readability
 st.markdown(" ")
 
+import requests
+
 # Add backend to path
 sys.path.append(os.path.join(os.path.dirname(__file__), "backend"))
 try:
@@ -37,11 +39,15 @@ with st.sidebar:
     
     st.subheader("⚙️ Model Configuration")
     model_options = {
-        "🚀 Production (New)": "./assets/models/model-best",
+        "🌍 Azure Cloud (Live API)": "cloud",
+        "🚀 Production (Local)": "./assets/models/model-best",
         "📉 Baseline (Legacy)": "./research/models/spacy_ner/model-best" 
     }
     selected_model_label = st.selectbox("Select Engine", list(model_options.keys()))
     model_path = model_options[selected_model_label]
+    
+    if model_path == "cloud":
+        api_url = st.text_input("Azure API Endpoint", value="https://skyhire-api.proudsea-7042cdb1.francecentral.azurecontainerapps.io")
     
     st.markdown("---")
     st.info("💡 **Tip:** Upload a JSON or Text file to begin analysis.")
@@ -50,6 +56,13 @@ with st.sidebar:
 
 @st.cache_resource
 def load_nlp(path):
+    if path == "cloud":
+        # For cloud mode, we still load a local model for the UI visualization (displaCy)
+        # but the scoring will come from the API
+        try:
+            return spacy.load("en_core_web_md")
+        except:
+            return None
     try:
         return spacy.load(path)
     except Exception as e:
@@ -57,7 +70,7 @@ def load_nlp(path):
 
 nlp = load_nlp(model_path)
 
-if not nlp:
+if not nlp and model_path != "cloud":
     st.error(f"❌ Failed to load model from `{model_path}`.")
     st.stop()
 
@@ -80,8 +93,20 @@ if uploaded_file:
     
     # 1. PROCESSING
     with st.spinner("Analyzing candidate profile..."):
-        doc = nlp(norm_text)
-        scores = score_cv_multitrack(norm_text, nlp=nlp)
+        if model_path == "cloud":
+            try:
+                # Call the Azure API
+                resp = requests.post(f"{api_url}/score", json={"text": norm_text}, timeout=15)
+                resp.raise_for_status()
+                scores = resp.json()
+                # For UI displaCy visualization, we use the local background model
+                doc = nlp(norm_text)
+            except Exception as e:
+                st.error(f"🌐 Cloud API Error: {e}")
+                st.stop()
+        else:
+            doc = nlp(norm_text)
+            scores = score_cv_multitrack(norm_text, nlp=nlp)
     
     # 2. TOP METRICS ROW
     m1, m2, m3, m4 = st.columns(4)

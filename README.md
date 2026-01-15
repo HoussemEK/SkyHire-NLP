@@ -84,10 +84,30 @@ The final production model achieved robust performance metrics, demonstrating hi
 The analytical backend is exposed via a **Streamlit** web application, serving as the recruiter's cockpit.
 
 ### 5.1 Dashboard Features
+![SkyHire Dashboard](screenshots/Dashboard.png)
+
 *   **Confidence Scoring**: Every CV is assigned a detailed "Fit Score" (0-100) for each of the three career tracks.
 *   **Evidence Locker**: An explainable AI feature that explicitly lists *why* a candidate received a score (e.g., "Matched 'IATA' keyword and 'Safety Demonstration' entity").
 *   **Visual Entity Explorer**: A document viewer that highlights extracted skills in color-coded categories, allowing recruiters to scan a resume in seconds.
+![Entity Extraction Viewer](screenshots/Entity%20Extraction.png)
 *   **Comparative Analytics**: Bar charts visualizing the candidate's suitability across different roles simultaneously.
 
-## 6. Conclusion
+## 6. Production Deployment (Azure)
+![Azure Resource Group](screenshots/SkyHire%20Azure.png)
+
+The SkyHire platform is deployed as a containerized microservice on **Azure Container Apps**, following a robust MLOps workflow.
+
+*   **API Root**: [skyhire-api.proudsea...](https://skyhire-api.proudsea-7042cdb1.francecentral.azurecontainerapps.io)
+*   **Documentation**: [/docs](https://skyhire-api.proudsea-7042cdb1.francecentral.azurecontainerapps.io/docs) (Swagger UI)
+![Swagger Documentation](screenshots/swagger.png)
+*   **Health Status**: [/health](https://skyhire-api.proudsea-7042cdb1.francecentral.azurecontainerapps.io/health)
+
+### Infrastructure Stack
+*   **Container Registry**: Azure Container Registry (ACR)
+*   **Compute**: Azure Container Apps (Provisioned with `francecentral` serverless environment)
+*   **CI/CD**: GitHub Actions workflows for automated testing and deployment.
+![CI/CD Pipeline](screenshots/CI_CD.png)
+*   **Experiment Tracking**: MLflow integration for model training versioning.
+
+## 7. Conclusion
 The SkyHire project successfully demonstrates the application of specialized NLP in the aviation recruitment domain. By combining a custom-annotated dataset with a fine-tuned neural network, the system automates the laborious process of resume screening. The resulting application not only scores candidates but provides the *explainability* required for human recruiters to make informed, data-driven decisions.
